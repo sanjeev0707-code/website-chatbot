@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sharma Electronics (sample website)</title>
+  <style>
+    :root { --ink: #0b1f44; --blue: #1d5bd8; --amber: #f59e0b; --muted: #5b6678; --line: #e3e8f2; --bg: #f6f8fc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; color: #1f2937; background: var(--bg); line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    .demo-bar { background: #fff7e6; color: #8a5a00; font-size: 13px; text-align: center; padding: 7px 12px; border-bottom: 1px solid #fde3a7; }
+
+    header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 19px; color: var(--ink); }
+    .mark { width: 38px; height: 38px; border-radius: 10px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+    .links a:hover { color: var(--blue); }
+    .call { background: var(--blue); color: #fff; padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+
+    .hero { background: linear-gradient(120deg, #0b1f44 0%, #123a8c 60%, #1d5bd8 100%); color: #fff; padding: 76px 0 84px; }
+    .tag { display: inline-block; background: rgba(245,158,11,.18); color: #fcd34d; border: 1px solid rgba(245,158,11,.45); padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .hero h1 { font-size: 44px; line-height: 1.15; margin: 18px 0 14px; max-width: 640px; letter-spacing: -0.01em; }
+    .hero p { font-size: 17px; max-width: 560px; opacity: .92; margin: 0 0 28px; }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+    .btn.primary { background: var(--amber); color: #1f1300; }
+    .btn.ghost { border: 1.5px solid rgba(255,255,255,.5); color: #fff; }
+
+    section { padding: 64px 0; }
+    h2 { font-size: 28px; color: var(--ink); margin: 0 0 8px; }
+    .lead { color: var(--muted); margin: 0 0 30px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; transition: transform .15s, box-shadow .15s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(11,31,68,.09); }
+    .icon { width: 46px; height: 46px; border-radius: 12px; background: #eef3fd; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px; }
+    .card h3 { margin: 0 0 4px; font-size: 16.5px; color: var(--ink); }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .price { margin-top: 10px; font-weight: 700; color: var(--blue); font-size: 14.5px; }
+
+    .why { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .point b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+    .point span { color: var(--muted); font-size: 14.5px; }
+    .num { font-size: 13px; font-weight: 700; color: var(--amber); letter-spacing: .08em; }
+
+    .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+    .box h3 { margin: 0 0 10px; color: var(--ink); }
+    .box p { margin: 4px 0; color: var(--muted); font-size: 15px; }
+
+    footer { background: var(--ink); color: #b8c5de; text-align: center; padding: 26px 12px; font-size: 13.5px; }
+
+    @media (max-width: 860px) {
+      .links { display: none; }
+      .hero h1 { font-size: 32px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .three, .contact { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-bar">Yeh ek SAMPLE website hai (kalpanik dukaan). Neeche right kone mein chat button dekho.</div>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#"><span class="mark">S</span>Sharma Electronics</a>
+      <nav class="links">
+        <a href="#products">Products</a>
+        <a href="#why">Kyun hum</a>
+        <a href="#contact">Sampark</a>
+      </nav>
+      <a class="call" href="#contact">Call karein</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <span class="tag">1998 se aapki sewa mein</span>
+      <h1>Ghar ke liye bharosemand electronics, sahi daam par</h1>
+      <p>TV, fridge, washing machine, AC, mobile aur laptop. Free home delivery aur aasaan EMI ke saath.</p>
+      <div class="btns">
+        <a class="btn primary" href="#products">Products dekhein</a>
+        <a class="btn ghost" href="#contact">Dukaan ka pata</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="products">
+    <div class="wrap">
+      <h2>Humare products</h2>
+      <p class="lead">Sabhi bade brands, company warranty ke saath.</p>
+      <div class="grid">
+        <div class="card"><div class="icon">📺</div><h3>LED TV</h3><p>32 se 65 inch, Smart aur 4K</p><div class="price">Rs 12,999 se shuru</div></div>
+        <div class="card"><div class="icon">🧊</div><h3>Fridge</h3><p>Single aur double door</p><div class="price">Rs 14,500 se shuru</div></div>
+        <div class="card"><div class="icon">🧺</div><h3>Washing Machine</h3><p>Semi aur fully automatic</p><div class="price">Rs 9,999 se shuru</div></div>
+        <div class="card"><div class="icon">❄️</div><h3>AC</h3><p>Split aur window, inverter</p><div class="price">Rs 33,000 se shuru</div></div>
+        <div class="card"><div class="icon">📱</div><h3>Mobile</h3><p>Sabhi naye models</p><div class="price">Rs 7,999 se shuru</div></div>
+        <div class="card"><div class="icon">💻</div><h3>Laptop</h3><p>Padhai aur office ke liye</p><div class="price">Rs 32,000 se shuru</div></div>
+        <div class="card"><div class="icon">🍲</div><h3>Mixer Grinder</h3><p>Rasoi ke upkaran</p><div class="price">Rs 2,499 se shuru</div></div>
+        <div class="card"><div class="icon">👔</div><h3>Press (Iron)</h3><p>Dry aur steam</p><div class="price">Rs 799 se shuru</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="why" id="why">
+    <div class="wrap">
+      <h2>Sharma Electronics hi kyun?</h2>
+      <p class="lead">Teen wajah jinki wajah se grahak baar-baar aate hain.</p>
+      <div class="three">
+        <div class="point"><div class="num">01</div><b>Free home delivery</b><span>Noida aur Greater Noida mein Rs 10,000 se upar ki kharid par.</span></div>
+        <div class="point"><div class="num">02</div><b>No Cost EMI</b><span>3 se 12 mahine ki aasaan kishton mein kharidein.</span></div>
+        <div class="point"><div class="num">03</div><b>Company warranty</b><span>Har product par asli bill aur company ki warranty.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Sampark karein</h2>
+      <p class="lead">Dukaan par aayein ya chat mein poochein.</p>
+      <div class="contact">
+        <div class="box">
+          <h3>Pata</h3>
+          <p>Shop No. 12, Main Market, Sector 18</p>
+          <p>Noida, Uttar Pradesh - 201301</p>
+          <p>Phone: 90000 00000 (sample)</p>
+        </div>
+        <div class="box">
+          <h3>Samay</h3>
+          <p>Somvaar se Shanivaar: 10:00 AM se 9:00 PM</p>
+          <p>Ravivaar: 11:00 AM se 7:00 PM</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Sample website · Sharma Electronics ek kalpanik dukaan hai, sirf chat widget dikhane ke liye.</footer>
+
+  <!-- ===== CHAT WIDGET: kisi bhi website par bas yeh ek tag lagana hota hai ===== -->
+  <script src="/widget.js"
+          data-title="Sharma Electronics"
+          data-color="#1d5bd8"
+          data-greeting="Namaste! Main Sharma Electronics ka assistant hoon. Products, daam, timing ya delivery ke baare mein poochiye."
+          data-suggestions="Dukaan ka timing?|Address kya hai?|EMI milti hai?|TV ka daam?"></script>
+</body>
+</html>
