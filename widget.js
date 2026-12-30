@@ -10,6 +10,7 @@
             data-greeting="Namaste! Main aapki kya madad kar sakta hoon?"
             data-suggestions="Dukaan ka timing?|Address kya hai?|EMI milti hai?"></script>
 
+  data-ask-contact="yes" lagane par chat se pehle customer ka naam aur mobile number poocha jaata hai.
   data-company batata hai ki bot kis dukaan ki jaankari se jawaab de (server.py ke COMPANIES mein jo naam hai).
   Baaki data-... wali lines optional hain; unse naam, rang, pehla message aur ready sawaal badalte hain.
 */
@@ -34,7 +35,9 @@
     .map(function (s) { return s.trim(); })
     .filter(Boolean);
 
+  var ASK_CONTACT = (script.getAttribute("data-ask-contact") || "").toLowerCase() === "yes";
   var STORAGE_KEY = "chat-widget-history" + (COMPANY ? "-" + COMPANY : "");
+  var CONTACT_KEY = "chat-widget-contact" + (COMPANY ? "-" + COMPANY : "");
   var history = loadHistory(); // [{role: "user" | "bot", text: "..."}]
   var busy = false;
 
@@ -52,6 +55,15 @@
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-40)));
     } catch (e) { /* storage band ho to bhi chat chalti rahe */ }
   }
+
+  // Naam aur number ek baar dene ke baad dobara nahi poocha jaata (tab band hone tak)
+  function loadContact() {
+    try { return JSON.parse(sessionStorage.getItem(CONTACT_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveContact(contact) {
+    try { sessionStorage.setItem(CONTACT_KEY, JSON.stringify(contact)); } catch (e) { /* koi baat nahi */ }
+  }
+  var contact = loadContact();
 
   // ---------- Widget ka dhaancha (Shadow DOM: website ki CSS se alag rehta hai) ----------
   var host = document.createElement("div");
@@ -102,6 +114,18 @@
     ".send { border: none; background: var(--c); color: #fff; width: 44px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }",
     ".send:disabled { opacity: .45; cursor: default; }",
     ".send svg { width: 18px; height: 18px; }",
+    ".lead { display: none; flex: 1; flex-direction: column; gap: 12px; padding: 22px 20px; background: #f4f6fb; overflow-y: auto; }",
+    ".panel.asking .lead { display: flex; }",
+    ".panel.asking .msgs, .panel.asking .chips, .panel.asking .foot { display: none; }",
+    ".lead h4 { margin: 0; font-size: 17px; color: #1f2937; }",
+    ".lead p { margin: 0; font-size: 13.5px; color: #5b6678; line-height: 1.5; }",
+    ".lead label { font-size: 12.5px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; }",
+    ".lead input { width: 100%; border: 1.5px solid #dbe2ee; border-radius: 12px; padding: 11px 12px; font-size: 14.5px; outline: none; color: #1f2937; background: #fff; }",
+    ".lead input:focus { border-color: var(--c); }",
+    ".lead .go { border: none; background: var(--c); color: #fff; font-weight: 600; font-size: 14.5px; padding: 12px; border-radius: 12px; cursor: pointer; margin-top: 4px; }",
+    ".lead .go:disabled { opacity: .5; cursor: default; }",
+    ".lead .err { color: #b91c1c; font-size: 13px; min-height: 18px; }",
+    ".lead .fine { font-size: 11.5px; color: #94a3b8; }",
     ".note { text-align: center; font-size: 10.5px; color: #94a3b8; padding: 0 12px 9px; background: #fff; }",
     "@media (max-width: 480px) {",
     "  .panel { right: 0; left: 0; bottom: 0; width: 100%; height: 100%; max-height: 100%; border-radius: 0; border: none; }",
@@ -120,6 +144,15 @@
     '    <div class="head-text"><div class="title"></div><div class="sub"><span class="dot"></span>Online \u00b7 turant jawaab</div></div>' +
     '    <button class="close" aria-label="Chat band karein">&#x2715;</button>' +
     "  </div>" +
+    '  <form class="lead" novalidate>' +
+    '    <h4>Chat shuru karne se pehle</h4>' +
+    '    <p>Apna naam aur mobile number bata dein, taaki zaroorat padne par dukaan aapse sampark kar sake.</p>' +
+    '    <div><label for="cw-name">Aapka naam</label><input id="cw-name" class="lead-name" type="text" maxlength="60" autocomplete="name" placeholder="Jaise: Rahul Sharma" /></div>' +
+    '    <div><label for="cw-phone">Mobile number</label><input id="cw-phone" class="lead-phone" type="tel" maxlength="14" autocomplete="tel" inputmode="numeric" placeholder="10 ank ka number" /></div>' +
+    '    <div class="err" role="alert"></div>' +
+    '    <button class="go" type="submit">Chat shuru karein</button>' +
+    '    <div class="fine">Aapka naam aur number sirf is dukaan ko sampark ke liye bheja jaata hai.</div>' +
+    '  </form>' +
     '  <div class="msgs" aria-live="polite"></div>' +
     '  <div class="chips"></div>' +
     '  <form class="foot">' +
@@ -138,6 +171,11 @@
   var form = wrap.querySelector(".foot");
   var input = wrap.querySelector(".input");
   var sendBtn = wrap.querySelector(".send");
+  var leadForm = wrap.querySelector(".lead");
+  var leadName = wrap.querySelector(".lead-name");
+  var leadPhone = wrap.querySelector(".lead-phone");
+  var leadErr = wrap.querySelector(".lead .err");
+  var leadGo = wrap.querySelector(".lead .go");
 
   wrap.querySelector(".title").textContent = TITLE;
   wrap.querySelector(".avatar").textContent = TITLE.charAt(0).toUpperCase();
@@ -233,11 +271,66 @@
     send(input.value);
   });
 
+  // ---------- Naam aur mobile number ka form ----------
+  if (ASK_CONTACT && !contact) panel.classList.add("asking");
+
+  function cleanPhone(text) {
+    var digits = (text || "").replace(/\D/g, "");
+    if (digits.length === 12 && digits.indexOf("91") === 0) digits = digits.slice(2);
+    else if (digits.length === 11 && digits.charAt(0) === "0") digits = digits.slice(1);
+    return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+  }
+
+  leadForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var name = leadName.value.trim().replace(/\s+/g, " ");
+    var phone = cleanPhone(leadPhone.value);
+    if (!name) { leadErr.textContent = "Kripya apna naam likhein."; leadName.focus(); return; }
+    if (!phone) { leadErr.textContent = "Kripya 10 ank ka sahi mobile number likhein."; leadPhone.focus(); return; }
+
+    leadErr.textContent = "";
+    leadGo.disabled = true;
+    leadGo.textContent = "Ek second...";
+
+    var body = { name: name, phone: phone };
+    if (COMPANY) body.company = COMPANY;
+
+    fetch(SERVER + "/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Save nahi ho paya. Dobara try karein.");
+        });
+      })
+      .then(function () {
+        contact = { name: name, phone: phone };
+        saveContact(contact);
+        panel.classList.remove("asking");
+        addBubble("bot", "Shukriya, " + name + "! Ab aap apna sawaal pooch sakte hain.");
+        input.focus();
+      })
+      .catch(function (err) {
+        leadErr.textContent = err.message === "Failed to fetch"
+          ? "Server se sampark nahi ho paya. Thodi der baad try karein."
+          : err.message;
+      })
+      .then(function () {
+        leadGo.disabled = false;
+        leadGo.textContent = "Chat shuru karein";
+      });
+  });
+
   // ---------- Kholna aur band karna ----------
   function toggle(open) {
     panel.classList.toggle("open", open);
     launcher.setAttribute("aria-label", open ? "Chat band karein" : "Chat kholein");
-    if (open) { input.focus(); msgs.scrollTop = msgs.scrollHeight; }
+    if (open) {
+      if (panel.classList.contains("asking")) leadName.focus(); else input.focus();
+      msgs.scrollTop = msgs.scrollHeight;
+    }
   }
   launcher.addEventListener("click", function () { toggle(!panel.classList.contains("open")); });
   wrap.querySelector(".close").addEventListener("click", function () { toggle(false); launcher.focus(); });
