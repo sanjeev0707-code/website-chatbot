@@ -1,0 +1,55 @@
+NOTE: Yeh saari jaankari SAMPLE hai (kalpanik dukaan). Ise asli dukaan ki jaankari se badal do.
+
+DUKAAN KA NAAM
+Gupta Kirana Store
+
+HUMARE BAARE MEIN
+Gupta Kirana Store 25 saal se zyada samay se mohalle ki bharosemand kirana dukaan hai.
+Yahan roz ka saaman milta hai: atta, dal, chawal, tel, ghee, masale, doodh, dahi, paneer,
+sabzi, phal, namkeen, biscuit, safai ka saaman aur personal care ka saaman.
+
+PATA (ADDRESS)
+Shop No. 7, Sabzi Mandi Road, Sector 22, Noida, Uttar Pradesh - 201301
+
+PHONE AUR WHATSAPP
+Phone / WhatsApp: 90000 00002 (sample number)
+
+KHULNE KA SAMAY (TIMING)
+Roz subah 7:00 baje se raat 10:00 baje tak. Ravivaar ko bhi khula rehta hai.
+Taaza doodh subah 6 baje se milta hai.
+
+ORDER KAISE KAREIN
+1. Phone ya WhatsApp (90000 00002) par saaman ki list bhejein.
+2. Dukaan saaman pack karti hai.
+3. 30 minute mein ghar par delivery. Payment cash ya UPI se.
+Website par dikhne wala "Add" button sirf demo hai; order phone ya WhatsApp se hi hota hai.
+
+HOME DELIVERY
+Dukaan se 3 km ke andar delivery hoti hai.
+Rs 499 se upar ki kharid par delivery free hai. Rs 499 se kam par delivery charge Rs 20.
+Delivery aam taur par 30 minute mein ho jaati hai.
+
+PAYMENT
+Cash aur UPI. Card aur udhaar (credit) ki suvidha nahi hai.
+
+AAJ KE OFFERS AUR DAAM (sample prices)
+- Chakki Fresh Atta 10 kg: Rs 399 (pehle Rs 480, 17% chhoot)
+- Kachchi Ghani Sarson Tel 1 litre: Rs 149 (pehle Rs 170, 12% chhoot)
+- Basmati Chawal 5 kg: Rs 549
+- Arhar (Toor) Dal 1 kg: Rs 162 (pehle Rs 180, 10% chhoot)
+- Taaza Doodh (Full Cream) 1 litre: Rs 68
+- Desi Tamatar 1 kg: Rs 40
+- Kela 1 darjan: Rs 60
+- Kapde Dhone ka Powder 2 kg: Rs 255 (pehle Rs 300, 15% chhoot)
+
+CHALU OFFERS
+- Rs 999 ki kharid par 1 kg cheeni free.
+- Safai ke saaman par 15% tak chhoot.
+
+CATEGORIES
+Atta-Dal-Chawal, Tel aur Ghee, Masale (khade aur pise), Doodh-Dahi-Paneer, Sabzi aur Phal (roz mandi se),
+Namkeen aur Biscuit, Safai ka Saaman (sabun, detergent, phenyl), Personal Care (shampoo, tel, toothpaste).
+
+WAPSI (RETURN)
+Kharab ya galat saaman delivery ke samay ya usi din bill ke saath badal diya jaata hai.
+Taaza sabzi, phal aur doodh delivery ke samay hi check kar lein; baad mein wapas nahi hote.

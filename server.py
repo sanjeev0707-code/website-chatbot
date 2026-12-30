@@ -28,7 +28,14 @@ from google import genai
 from pydantic import BaseModel, Field
 
 # ---- Settings: yahan apne hisaab se badlo ----
-COMPANY_NAME = "Sharma Electronics"
+# Ek hi server kai dukaanon ke bot chala sakta hai.
+# Naya client jodne ke liye: uski jaankari ki .txt file banao aur yahan ek line jodo.
+# Website ke script tag mein data-company="..." se bataya jaata hai ki kaun si dukaan hai.
+COMPANIES = {
+    "sharma": {"name": "Sharma Electronics", "file": "company_info.txt"},
+    "gupta": {"name": "Gupta Kirana Store", "file": "gupta_info.txt"},
+}
+DEFAULT_COMPANY = "sharma"
 
 # Pehla model busy ho to agla apne aap try hota hai (sab free tier par hain)
 MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-4-hydrogen"]
@@ -43,23 +50,31 @@ MAX_QUESTIONS = 20
 WINDOW_SECONDS = 600
 
 FOLDER = Path(__file__).parent
-COMPANY_INFO = (FOLDER / "company_info.txt").read_text(encoding="utf-8")
 
-SYSTEM_PROMPT = f"""You are the friendly customer-support assistant on the website of {COMPANY_NAME}.
+
+def build_prompt(company):
+    """Ek dukaan ke liye bot ke niyam aur uski jaankari."""
+    name = company["name"]
+    info = (FOLDER / company["file"]).read_text(encoding="utf-8")
+    return f"""You are the friendly customer-support assistant on the website of {name}.
 
 Rules:
 - Answer ONLY from the company information below. Never invent prices, offers, stock, timings or policies.
 - If the answer is not in the information, say you don't have that detail and share the shop's phone/WhatsApp so the customer can ask directly.
-- Only help with questions about {COMPANY_NAME}, its products and its services. Politely decline anything unrelated.
+- Only help with questions about {name}, its products and its services. Politely decline anything unrelated.
 - Reply in the same language the customer uses (Hindi, Hinglish or English).
 - Keep replies short: 1 to 4 sentences, or a short list. Plain text only, no markdown symbols like * or #.
 - Be warm and polite, like a helpful shop assistant.
 
 ===== COMPANY INFORMATION =====
-{COMPANY_INFO}
+{info}
 """
 
-app = FastAPI(title=f"{COMPANY_NAME} chat widget")
+
+# Server shuru hote hi har dukaan ka prompt taiyaar kar lo
+PROMPTS = {key: build_prompt(company) for key, company in COMPANIES.items()}
+
+app = FastAPI(title="Website chat widget")
 
 app.add_middleware(
     CORSMiddleware,
@@ -77,6 +92,7 @@ class Turn(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=500)
     history: list[Turn] = Field(default_factory=list, max_length=20)
+    company: str = Field(default=DEFAULT_COMPANY, max_length=40)
 
 
 class ChatReply(BaseModel):
@@ -98,7 +114,7 @@ def too_many_questions(ip):
     return False
 
 
-def ask_gemini(message, history):
+def ask_gemini(message, history, system_prompt):
     """Sawaal Gemini ko bhejta hai. Ek model busy ho to agla try karta hai."""
     lines = []
     for turn in history[-10:]:
@@ -116,7 +132,7 @@ def ask_gemini(message, history):
         try:
             interaction = client.interactions.create(
                 model=model,
-                system_instruction=SYSTEM_PROMPT,
+                system_instruction=system_prompt,
                 input=prompt,
             )
             return interaction.output_text
@@ -139,8 +155,12 @@ def chat(body: ChatRequest, request: Request):
     if too_many_questions(ip):
         raise HTTPException(429, "Bahut zyada sawaal. Thodi der baad try karein.")
 
+    system_prompt = PROMPTS.get(body.company.strip().lower())
+    if system_prompt is None:
+        raise HTTPException(404, "Yeh dukaan server par set nahi hai.")
+
     try:
-        reply = ask_gemini(body.message.strip(), body.history)
+        reply = ask_gemini(body.message.strip(), body.history, system_prompt)
     except Exception as err:
         print(f"Gemini error: {err}")
         raise HTTPException(503, "Abhi jawaab nahi aa paya. Thodi der baad try karein.")

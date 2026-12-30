@@ -4,12 +4,14 @@
   Kisi bhi website par lagane ke liye us website ke HTML mein </body> se pehle yeh ek line jodo:
 
     <script src="https://AAPKA-SERVER/widget.js"
+            data-company="sharma"
             data-title="Sharma Electronics"
             data-color="#1d5bd8"
             data-greeting="Namaste! Main aapki kya madad kar sakta hoon?"
             data-suggestions="Dukaan ka timing?|Address kya hai?|EMI milti hai?"></script>
 
-  data-... wali lines optional hain; unse naam, rang, pehla message aur ready sawaal badalte hain.
+  data-company batata hai ki bot kis dukaan ki jaankari se jawaab de (server.py ke COMPANIES mein jo naam hai).
+  Baaki data-... wali lines optional hain; unse naam, rang, pehla message aur ready sawaal badalte hain.
 */
 (function () {
   "use strict";
@@ -21,6 +23,7 @@
   // Server ka pata wahi hai jahan se yeh file load hui
   var SERVER = new URL(script.src).origin;
 
+  var COMPANY = (script.getAttribute("data-company") || "").trim().toLowerCase();
   var TITLE = script.getAttribute("data-title") || "Chat with us";
   var COLOR = script.getAttribute("data-color") || "#1d5bd8";
   var GREETING =
@@ -31,7 +34,7 @@
     .map(function (s) { return s.trim(); })
     .filter(Boolean);
 
-  var STORAGE_KEY = "chat-widget-history";
+  var STORAGE_KEY = "chat-widget-history" + (COMPANY ? "-" + COMPANY : "");
   var history = loadHistory(); // [{role: "user" | "bot", text: "..."}]
   var busy = false;
 
@@ -192,7 +195,11 @@
     fetch(SERVER + "/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, history: pastTurns })
+      body: JSON.stringify(
+        COMPANY
+          ? { message: text, history: pastTurns, company: COMPANY }
+          : { message: text, history: pastTurns }
+      )
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
