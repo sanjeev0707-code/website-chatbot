@@ -36,6 +36,9 @@
     .filter(Boolean);
 
   var ASK_CONTACT = (script.getAttribute("data-ask-contact") || "").toLowerCase() === "yes";
+  // data-lang="en" lagane par widget ke apne shabd English mein dikhte hain (bina iske Hinglish).
+  var EN = (script.getAttribute("data-lang") || "").trim().toLowerCase() === "en";
+  function tr(hinglish, english) { return EN ? english : hinglish; }
   var STORAGE_KEY = "chat-widget-history" + (COMPANY ? "-" + COMPANY : "");
   var CONTACT_KEY = "chat-widget-contact" + (COMPANY ? "-" + COMPANY : "");
   var history = loadHistory(); // [{role: "user" | "bot", text: "..."}]
@@ -162,6 +165,24 @@
     '  <div class="note">AI assistant \u00b7 jawaab mein galti ho sakti hai</div>' +
     "</div>" +
     '<button class="launcher" aria-label="Chat kholein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg></button>';
+  if (EN) {
+    var q = function (sel) { return wrap.querySelector(sel); };
+    q(".sub").lastChild.textContent = "Online \u00b7 quick replies";
+    q(".close").setAttribute("aria-label", "Close chat");
+    q(".lead h4").textContent = "Before we start";
+    q(".lead p").textContent = "Please share your name and mobile number so the business can contact you if needed.";
+    q('label[for="cw-name"]').textContent = "Your name";
+    q(".lead-name").placeholder = "e.g. Rahul Sharma";
+    q('label[for="cw-phone"]').textContent = "Mobile number";
+    q(".lead-phone").placeholder = "10-digit number";
+    q(".go").textContent = "Start chat";
+    q(".fine").textContent = "Your name and number are sent only to this business so it can contact you.";
+    q(".input").placeholder = "Type your question...";
+    q(".input").setAttribute("aria-label", "Type your question");
+    q(".send").setAttribute("aria-label", "Send");
+    q(".note").textContent = "AI assistant \u00b7 answers may contain mistakes";
+    q(".launcher").setAttribute("aria-label", "Open chat");
+  }
   root.appendChild(wrap);
 
   var panel = wrap.querySelector(".panel");
@@ -256,7 +277,7 @@
         typing.remove();
         var message = typeof err.message === "string" && err.message !== "Failed to fetch"
           ? err.message
-          : "Server se sampark nahi ho paya. Thodi der baad try karein.";
+          : tr("Server se sampark nahi ho paya. Thodi der baad try karein.", "Could not reach the server. Please try again in a moment.");
         addBubble("error", message);
       })
       .then(function () {
@@ -285,12 +306,12 @@
     event.preventDefault();
     var name = leadName.value.trim().replace(/\s+/g, " ");
     var phone = cleanPhone(leadPhone.value);
-    if (!name) { leadErr.textContent = "Kripya apna naam likhein."; leadName.focus(); return; }
-    if (!phone) { leadErr.textContent = "Kripya 10 ank ka sahi mobile number likhein."; leadPhone.focus(); return; }
+    if (!name) { leadErr.textContent = tr("Kripya apna naam likhein.", "Please enter your name."); leadName.focus(); return; }
+    if (!phone) { leadErr.textContent = tr("Kripya 10 ank ka sahi mobile number likhein.", "Please enter a valid 10-digit mobile number."); leadPhone.focus(); return; }
 
     leadErr.textContent = "";
     leadGo.disabled = true;
-    leadGo.textContent = "Ek second...";
+    leadGo.textContent = tr("Ek second...", "One moment...");
 
     var body = { name: name, phone: phone };
     if (COMPANY) body.company = COMPANY;
@@ -302,31 +323,31 @@
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
-          if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Save nahi ho paya. Dobara try karein.");
+          if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : tr("Save nahi ho paya. Dobara try karein.", "Could not save. Please try again."));
         });
       })
       .then(function () {
         contact = { name: name, phone: phone };
         saveContact(contact);
         panel.classList.remove("asking");
-        addBubble("bot", "Shukriya, " + name + "! Ab aap apna sawaal pooch sakte hain.");
+        addBubble("bot", tr("Shukriya, " + name + "! Ab aap apna sawaal pooch sakte hain.", "Thank you, " + name + "! You can ask your question now."));
         input.focus();
       })
       .catch(function (err) {
         leadErr.textContent = err.message === "Failed to fetch"
-          ? "Server se sampark nahi ho paya. Thodi der baad try karein."
+          ? tr("Server se sampark nahi ho paya. Thodi der baad try karein.", "Could not reach the server. Please try again in a moment.")
           : err.message;
       })
       .then(function () {
         leadGo.disabled = false;
-        leadGo.textContent = "Chat shuru karein";
+        leadGo.textContent = tr("Chat shuru karein", "Start chat");
       });
   });
 
   // ---------- Kholna aur band karna ----------
   function toggle(open) {
     panel.classList.toggle("open", open);
-    launcher.setAttribute("aria-label", open ? "Chat band karein" : "Chat kholein");
+    launcher.setAttribute("aria-label", open ? tr("Chat band karein", "Close chat") : tr("Chat kholein", "Open chat"));
     if (open) {
       if (panel.classList.contains("asking")) leadName.focus(); else input.focus();
       msgs.scrollTop = msgs.scrollHeight;

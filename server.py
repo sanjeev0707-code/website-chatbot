@@ -52,6 +52,11 @@ COMPANIES = {
         "name": "Nayaab Fashion Store",
         "website": "https://sanjeev0707-code.github.io/nayaab-fashion-store/",
     },
+    # Apni startup ki website (yeh bhi seedha website se padhta hai)
+    "chatsetu": {
+        "name": "ChatSetu AI",
+        "website": "https://sanjeev0707-code.github.io/chatsetu-ai/",
+    },
 }
 DEFAULT_COMPANY = "sharma"
 
